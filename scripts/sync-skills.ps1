@@ -16,7 +16,7 @@
 [CmdletBinding()]
 param(
     # Project folder names (siblings of the template) or absolute paths.
-    [string[]]$Projects = @('WebCrawler', 'BrianWebTemplate', 'BrianTripPlanning', 'TaskPlanning', 'TangVk2010', 'BrianEnglishLearning', 'KaraokeTGB', 'roab-tv'),
+    [string[]]$Projects = @('WebCrawler', 'BrianWebTemplate', 'BrianTripPlanning', 'TaskPlanning', 'TangVk2010', 'BrianEnglishLearning', 'KaraokeTGB', 'roab-tv', 'backup-antigravity'),
     [switch]$Commit,
     [switch]$Push,
     [switch]$DryRun,
