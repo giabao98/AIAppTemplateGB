@@ -10,9 +10,12 @@ Chào AI (Cursor, Copilot, Gemini, Claude, v.v.) 👋. Khi được giao một t
 4. **Conditional Loading cho `.ai/TASTESKILL.md`:**
    - Mặc định chỉ đọc **Sections 0–3** (~80 dòng đầu) cho các task kiến trúc chung, backend, API hoặc CLI.
    - Chỉ đọc **Sections 4–14 & Appendices** khi làm **Frontend UI, landing pages, visual components, hoặc redesign**.
-5. Tìm kiếm trong codebase xem có components/services/modules liên quan không (`Ctrl+Shift+F` hoặc tool search).
-6. **Quy tắc hỏi & Skill Matching:**
-   - **Khởi tạo dự án mới (Kickoff):** Thực hiện phỏng vấn **3–5 câu nền tảng** theo `AGENTS.md` Section 0 trước khi viết code, và **BẮT BUỘC** đặt version khởi tạo là `0.0.1` trong `.ai/PROJECT_CONTEXT.md` + version manifest của tech stack (`package.json`, `pyproject.toml`, `pubspec.yaml`, `Cargo.toml`, hoặc file `VERSION` ở root).
+5. **Platform Workflow Playbook (`.ai/workflows/`) — Conditional Loading:**
+   - Khi Kickoff (hoặc chưa khai báo `Workflow Playbook`), đọc **`.ai/workflows/README.md`** để chọn đúng playbook cho nền tảng dự án.
+   - Sau Kickoff, **CHỈ** load playbook khớp với trường `Workflow Playbook` trong `.ai/PROJECT_CONTEXT.md` (`web-app.md`, `backend-api.md`, `android-app.md`, `ios-app.md`, `desktop-app.md`, `cli-tool.md`, `automation-script.md`, `browser-extension.md`, hoặc `ai-agent-mcp.md`).
+6. Tìm kiếm trong codebase xem có components/services/modules liên quan không (`Ctrl+Shift+F` hoặc tool search).
+7. **Quy tắc hỏi & Skill Matching:**
+   - **Khởi tạo dự án mới (Kickoff):** Đọc **`.ai/KICKOFF_QUESTIONS.md`** và thực hiện phỏng vấn trắc nghiệm có lựa chọn **"Khác"** (để user tự trả lời nếu không khớp đáp án gợi ý; bỏ qua câu đã rõ từ prompt hoặc `init-project.ps1 -Platform`) theo `AGENTS.md` Section 0 trước khi viết code, và **BẮT BUỘC** đặt version khởi tạo là `0.0.1` trong `.ai/PROJECT_CONTEXT.md` + version manifest của tech stack (`package.json`, `pyproject.toml`, `pubspec.yaml`, `Cargo.toml`, hoặc file `VERSION` ở root).
    - **Task thường nhưng yêu cầu mơ hồ:** Hỏi lại user **đúng 1 câu**, không hỏi dồn nhiều câu.
    - **Skill Matching:** Đối chiếu task với **Skill Routing Map** bên dưới; nếu khớp, mở và tuân thủ `SKILL.md` tương ứng trong `.agents/skills/` (nhưng `AGENTS.md` luôn thắng nếu có xung đột).
 

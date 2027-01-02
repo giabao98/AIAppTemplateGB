@@ -6,8 +6,8 @@
   By default, copies every skill in <template>/.agents/skills into each target project
   (overwrites same-named files, never deletes project-specific skills).
   Optional switches allow syncing root AI rule files (-IncludeRules) and reusable
-  workflow docs (-IncludeWorkflow) without ever touching .ai/PROJECT_CONTEXT.md or
-  .ai/LESSONS_LEARNED.md in target projects.
+  workflow docs (-IncludeWorkflow, including .ai/workflows/*.md) without ever touching
+  .ai/PROJECT_CONTEXT.md or .ai/LESSONS_LEARNED.md in target projects.
   Optionally stages and commits ONLY the synced paths and pushes.
 
 .EXAMPLE
@@ -51,12 +51,16 @@ $ruleRelPaths = @(
 # Never include .ai/PROJECT_CONTEXT.md or .ai/LESSONS_LEARNED.md here.
 $workflowRelPaths = @(
     '.ai/AI_WORKFLOW.md',
+    '.ai/KICKOFF_QUESTIONS.md',
     '.ai/TASTESKILL.md',
     '.ai/TEMPLATE_SPEC.md'
 )
 
 $plannedFiles = New-Object System.Collections.Generic.List[string]
 $missingSourceFiles = New-Object System.Collections.Generic.List[string]
+$workflowsSource = Join-Path $templateRoot '.ai\workflows'
+$workflowPlaybooks = @()
+$hasWorkflowPlaybooks = $false
 
 if ($IncludeRules) {
     foreach ($rel in $ruleRelPaths) {
@@ -80,6 +84,19 @@ if ($IncludeWorkflow) {
             $missingSourceFiles.Add($rel)
         }
     }
+
+    if (Test-Path -LiteralPath $workflowsSource -PathType Container) {
+        $workflowPlaybooks = @(Get-ChildItem -LiteralPath $workflowsSource -Filter '*.md' -File)
+        if ($workflowPlaybooks.Count -gt 0) {
+            $hasWorkflowPlaybooks = $true
+        }
+        else {
+            $missingSourceFiles.Add('.ai/workflows/*.md')
+        }
+    }
+    else {
+        $missingSourceFiles.Add('.ai/workflows/')
+    }
 }
 
 if ($missingSourceFiles.Count -gt 0) {
@@ -95,6 +112,7 @@ $scopeSummary = $scopeList -join '+'
 $previewPaths = New-Object System.Collections.Generic.List[string]
 $previewPaths.Add('.agents/skills/')
 foreach ($rel in $plannedFiles) { $previewPaths.Add($rel) }
+if ($hasWorkflowPlaybooks) { $previewPaths.Add('.ai/workflows/') }
 
 $results = foreach ($p in $Projects) {
     $root = if ([IO.Path]::IsPathRooted($p)) { $p } else { Join-Path $workspace $p }
@@ -141,6 +159,15 @@ $results = foreach ($p in $Projects) {
             }
             Copy-Item -LiteralPath $srcFile -Destination $destFile -Force
             $syncedGitPaths.Add($rel)
+        }
+
+        if ($hasWorkflowPlaybooks) {
+            $workflowsDest = Join-Path $root '.ai\workflows'
+            New-Item -ItemType Directory -Path $workflowsDest -Force | Out-Null
+            foreach ($playbook in $workflowPlaybooks) {
+                Copy-Item -LiteralPath $playbook.FullName -Destination (Join-Path $workflowsDest $playbook.Name) -Force
+            }
+            $syncedGitPaths.Add('.ai/workflows')
         }
 
         $gitPathArgs = $syncedGitPaths.ToArray()

@@ -10,25 +10,24 @@ Trước khi viết code, AI **BẮT BUỘC** đọc các file context và kiể
 1. `.ai/PROJECT_CONTEXT.md` — Domain, DB schema, Tech Stack, Commands chuẩn, Business rules
 2. `.ai/LESSONS_LEARNED.md` — Bẫy kỹ thuật, bài học từ sessions trước
 3. `.ai/AI_WORKFLOW.md` — Quy trình phát triển step-by-step & **Skill Routing Map**
-4. `.ai/TASTESKILL.md` — Design/Architecture guidelines (**Conditional Loading:** đọc **Sections 0–3** (~80 dòng đầu) cho các task kiến trúc chung / backend / CLI; chỉ đọc **Sections 4–14 & Appendices** khi làm **Frontend UI, landing pages, visual components, hoặc redesign**)
-5. `.agents/skills/` — Danh mục skill chuyên biệt; khi task khớp với một skill (xem Skill Routing Map trong `.ai/AI_WORKFLOW.md`), AI **BẮT BUỘC** đọc và làm theo `SKILL.md` tương ứng.
+4. `.ai/KICKOFF_QUESTIONS.md` — Bộ câu hỏi trắc nghiệm Kickoff (**Conditional Loading:** chỉ đọc khi khởi tạo dự án mới)
+5. `.ai/TASTESKILL.md` — Design/Architecture guidelines (**Conditional Loading:** đọc **Sections 0–3** (~80 dòng đầu) cho các task kiến trúc chung / backend / CLI; chỉ đọc **Sections 4–14 & Appendices** khi làm **Frontend UI, landing pages, visual components, hoặc redesign**)
+6. `.ai/workflows/` — Platform Workflow Playbooks (**Conditional Loading:** đọc `.ai/workflows/README.md` khi Kickoff để chọn đúng playbook trong 9 nền tảng hỗ trợ, sau đó **CHỈ** load playbook được khai báo trong `.ai/PROJECT_CONTEXT.md`)
+7. `.agents/skills/` — Danh mục skill chuyên biệt; khi task khớp với một skill (xem Skill Routing Map trong `.ai/AI_WORKFLOW.md`), AI **BẮT BUỘC** đọc và làm theo `SKILL.md` tương ứng.
 
 ### Thứ tự ưu tiên (Precedence) & Quy tắc hỏi User
 - **Conflict Resolution:** Quy tắc dự án trong `AGENTS.md` luôn thắng nếu có xung đột với hướng dẫn chung của skill trong `.agents/skills/`.
-- **New Project Kickoff (Section 0):** Khi khởi tạo dự án mới từ template, hỏi **3–5 câu nền tảng** trước khi viết code.
+- **New Project Kickoff (Section 0):** Khi khởi tạo dự án mới từ template, hỏi gọn các câu còn thiếu theo bộ trắc nghiệm trong `.ai/KICKOFF_QUESTIONS.md` (luôn có lựa chọn **"Khác"**) trước khi viết code.
 - **Task thường nhưng mơ hồ:** Hỏi lại user **đúng 1 câu** để làm rõ, không đoán mò và không hỏi dồn nhiều câu.
 
 ---
 
 ## 0. Khởi Tạo Dự Án Mới (New Project Kickoff)
 
-Khi user yêu cầu bắt đầu/khởi tạo một dự án mới từ template này, AI **BẮT BUỘC** phải phỏng vấn user (hỏi 3-5 câu hỏi nền tảng) TRƯỚC KHI viết code. Các câu hỏi bao gồm:
-- 💻 **Tech Stack:** Mày muốn dùng ngôn ngữ, framework, database gì? (vd: Python/FastAPI, Go/Gin, React Native, Flutter, Next.js...)
-- 📱 **Nền tảng:** Web, Mobile, Desktop hay CLI? Nền tảng đích là gì?
-- 👥 **Mô hình user:** Hệ thống có những roles (phân quyền) nào?
-- ⚡ **Yêu cầu đặc biệt:** Có cần realtime, offline-first, hay microservices không?
-
-Sau khi user trả lời, AI phải cập nhật thông tin này vào `.ai/PROJECT_CONTEXT.md` rồi mới tiến hành setup boilerplate tương ứng.
+Khi user yêu cầu bắt đầu/khởi tạo một dự án mới từ template này, AI **BẮT BUỘC** đọc `.ai/KICKOFF_QUESTIONS.md` và phỏng vấn user theo bộ **7 câu hỏi trắc nghiệm chuẩn** (mỗi câu **BẮT BUỘC** kèm lựa chọn **"Khác: (tự ghi rõ)"** để user tự nhập khi không khớp gợi ý) TRƯỚC KHI viết code:
+- ⚡ **Hỏi thông minh (Skip câu đã rõ):** Nếu user đã cung cấp sẵn thông tin trong prompt hoặc đã chạy `scripts/init-project.ps1 -Platform ...` (đã điền sẵn vào `.ai/PROJECT_CONTEXT.md`), bỏ qua câu đã có đáp án và chỉ hỏi các câu còn thiếu.
+- 🖱️ **Hình thức hỏi:** Ưu tiên dùng UI hỏi trắc nghiệm nếu tool/IDE hỗ trợ (như `ask_question`, kèm option "Khác"); nếu chat văn bản, trình bày gọn các câu còn thiếu để user trả lời nhanh (vd: `1A, 2A, 3C, 4C, 5B, 6D+F, 7B` hoặc ghi chi tiết sau mục **Khác**).
+- 🔄 **Cập nhật & Nạp Playbook:** Sau khi user trả lời, AI phải cập nhật `.ai/PROJECT_CONTEXT.md` (Section 1, Section 2 `Tech Stack` + `Workflow Playbook`, Section 3 `Commands Chuẩn`), cập nhật `.gitignore`, và nạp đúng playbook tương ứng trong `.ai/workflows/` rồi mới tiến hành setup boilerplate.
 
 - 🏷️ **Version khởi tạo (BẮT BUỘC):** Mọi dự án mới khởi tạo từ template này **BẮT BUỘC** phải đặt version ban đầu là `0.0.1` (ghi đồng bộ cả trong `.ai/PROJECT_CONTEXT.md` và file manifest version của stack như `package.json`, `pyproject.toml`, `pubspec.yaml`, `Cargo.toml`, hoặc file `VERSION` ở thư mục root).
 

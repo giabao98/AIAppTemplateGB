@@ -26,6 +26,7 @@ Tech stage    : [MVP / Beta / Production]
 
 ```
 Nền tảng đích (Platform): [Web / Mobile / Desktop / CLI / Backend-only]
+Workflow Playbook       : [VD: .ai/workflows/web-app.md (xem .ai/workflows/README.md)]
 Ngôn ngữ                : [Ví dụ: TypeScript, Python, Go, Rust, Dart, v.v.]
 Framework chính         : [Ví dụ: Next.js, FastAPI, Gin, Flutter, React Native, v.v.]
 Database & ORM          : [Ví dụ: PostgreSQL + Prisma, MongoDB + Mongoose, SQLite + GORM, v.v.]
