@@ -14,6 +14,7 @@ Chào AI (Cursor, Copilot, Gemini, Claude, v.v.) 👋. Khi được giao một t
    - Khi Kickoff (hoặc chưa khai báo `Workflow Playbook`), đọc **`.ai/workflows/README.md`** để chọn đúng playbook cho nền tảng dự án.
    - Sau Kickoff, **CHỈ** load playbook khớp với trường `Workflow Playbook` trong `.ai/PROJECT_CONTEXT.md` (`web-app.md`, `backend-api.md`, `android-app.md`, `ios-app.md`, `desktop-app.md`, `cli-tool.md`, `automation-script.md`, `browser-extension.md`, hoặc `ai-agent-mcp.md`).
 6. Tìm kiếm trong codebase xem có components/services/modules liên quan không (`Ctrl+Shift+F` hoặc tool search).
+   - **Graphify (Opt-in cho repo vừa/lớn):** Nếu project có dùng Graphify (`graphify-out/GRAPH_REPORT.md` đã tồn tại hoặc Graphify MCP đang bật), ưu tiên đọc `GRAPH_REPORT.md` / query đồ thị tri thức (`query` / `path` / `explain`) trước khi grep raw files để nắm call-graph, god nodes và impact radius với ít token hơn.
 7. **Quy tắc hỏi & Skill Matching:**
    - **Khởi tạo dự án mới (Kickoff):** Đọc **`.ai/KICKOFF_QUESTIONS.md`** và thực hiện phỏng vấn trắc nghiệm có lựa chọn **"Khác"** (để user tự trả lời nếu không khớp đáp án gợi ý; bỏ qua câu đã rõ từ prompt hoặc `init-project.ps1 -Platform`) theo `AGENTS.md` Section 0 trước khi viết code, và **BẮT BUỘC** đặt version khởi tạo là `0.0.1` trong `.ai/PROJECT_CONTEXT.md` + version manifest của tech stack (`package.json`, `pyproject.toml`, `pubspec.yaml`, `Cargo.toml`, hoặc file `VERSION` ở root).
    - **Task thường nhưng yêu cầu mơ hồ:** Hỏi lại user **đúng 1 câu**, không hỏi dồn nhiều câu.
@@ -29,6 +30,7 @@ Chào AI (Cursor, Copilot, Gemini, Claude, v.v.) 👋. Khi được giao một t
 | **Debugging / Bugfix** | `systematic-debugging` |
 | **Verification** | `verification-before-completion` |
 | **Review & Branch Finish** | `requesting-code-review`, `receiving-code-review`, `ponytail-review`, `finishing-a-development-branch` |
+| **Codebase Mapping (Opt-in, repo >50–100 files / nhiều PDF-spec)** | `graphify` *(cài ngoài: `uv tool install graphifyy`, bổ trợ không thay thế `PROJECT_CONTEXT.md`)* |
 
 ## Bước 1: Phân Tích & Kế Hoạch (Planning)
 

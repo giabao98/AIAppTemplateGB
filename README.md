@@ -64,6 +64,12 @@ Root tool adapters (`CLAUDE.md`, `CODEX.md`, `.cursorrules`, `.github/copilot-in
 | **Verification** | `verification-before-completion` |
 | **Review & Branch Finish** | `requesting-code-review`, `receiving-code-review`, `ponytail-review`, `finishing-a-development-branch` |
 
+### Optional Knowledge-Graph Indexing (Graphify)
+For medium/large codebases (> 50–100 files) or mixed code + PDF/diagram/spec corpora, you can optionally pair this template with [Graphify](https://github.com/Graphify-Labs/graphify) (skip for small MVPs per YAGNI):
+- **Install & Run:** `uv tool install graphifyy` (requires Python 3.10+), `graphify install`, then `/graphify .` (supports `--watch` for `/swarm` and `graphify hook install` for post-commit auto-rebuild).
+- **Template Integration:** `graphify-out/` is pre-ignored in `.gitignore`, and `Bước 0` of `.ai/AI_WORKFLOW.md` automatically prefers `graphify-out/GRAPH_REPORT.md` or Graphify queries when present.
+- **Boundary:** Graphify maps code/doc structure to reduce token usage — it **complements** (never replaces) `.ai/PROJECT_CONTEXT.md` and `.ai/LESSONS_LEARNED.md`.
+
 ## 🏷️ Versioning, CHANGELOG & README Policy
 
 Every project created from this template follows **Semantic Versioning (SemVer)**, **Conventional Commits**, and documentation sync:

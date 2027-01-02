@@ -34,6 +34,36 @@ $templateRoot = Split-Path -Parent $PSScriptRoot
 $skillsSource = Join-Path $templateRoot '.agents\skills'
 $workspace = Split-Path -Parent $templateRoot
 
+function Invoke-Git {
+    param(
+        [string]$RepoRoot,
+        [string[]]$GitArgs
+    )
+    $prev = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try {
+        $output = & git -C $RepoRoot @GitArgs 2>&1
+        return [pscustomobject]@{
+            ExitCode = $LASTEXITCODE
+            Output   = (($output | ForEach-Object { $_.ToString() }) -join "`n").Trim()
+        }
+    }
+    finally {
+        $ErrorActionPreference = $prev
+    }
+}
+
+$normalizedProjects = New-Object System.Collections.Generic.List[string]
+$seenProjects = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::OrdinalIgnoreCase)
+foreach ($entry in $Projects) {
+    foreach ($part in @($entry -split ',')) {
+        $trimmed = $part.Trim()
+        if (-not [string]::IsNullOrEmpty($trimmed) -and $seenProjects.Add($trimmed)) {
+            $normalizedProjects.Add($trimmed)
+        }
+    }
+}
+
 if (-not (Test-Path -LiteralPath $skillsSource)) { throw "Source not found: $skillsSource" }
 if ($Push -and -not $Commit) { $Commit = $true }
 if (-not $PSBoundParameters.ContainsKey('Message') -and ($IncludeRules -or $IncludeWorkflow)) {
@@ -114,7 +144,7 @@ $previewPaths.Add('.agents/skills/')
 foreach ($rel in $plannedFiles) { $previewPaths.Add($rel) }
 if ($hasWorkflowPlaybooks) { $previewPaths.Add('.ai/workflows/') }
 
-$results = foreach ($p in $Projects) {
+$results = foreach ($p in $normalizedProjects) {
     $root = if ([IO.Path]::IsPathRooted($p)) { $p } else { Join-Path $workspace $p }
     $name = Split-Path -Leaf $root
     $status = 'ok'
@@ -177,21 +207,24 @@ $results = foreach ($p in $Projects) {
                 $status = 'copied (not a git repo, commit skipped)'
             }
             else {
-                git -C $root add -- $gitPathArgs 2>$null
-                if ($LASTEXITCODE -ne 0) { throw 'git add failed' }
+                $addRes = Invoke-Git -RepoRoot $root -GitArgs (@('add', '--') + $gitPathArgs)
+                if ($addRes.ExitCode -ne 0) { throw "git add failed: $($addRes.Output)" }
 
-                git -C $root diff --cached --quiet -- $gitPathArgs
-                if ($LASTEXITCODE -eq 0) {
+                $diffRes = Invoke-Git -RepoRoot $root -GitArgs (@('diff', '--cached', '--quiet', '--') + $gitPathArgs)
+                if ($diffRes.ExitCode -eq 0) {
                     $status = 'up-to-date (no changes)'
+                }
+                elseif ($diffRes.ExitCode -ne 1) {
+                    throw "git diff failed: $($diffRes.Output)"
                 }
                 else {
                     # Path-limited commit: never sweeps up unrelated staged files.
-                    git -C $root commit -m $Message -- $gitPathArgs | Out-Null
-                    if ($LASTEXITCODE -ne 0) { throw 'git commit failed' }
+                    $commitRes = Invoke-Git -RepoRoot $root -GitArgs (@('commit', '-m', $Message, '--') + $gitPathArgs)
+                    if ($commitRes.ExitCode -ne 0) { throw "git commit failed: $($commitRes.Output)" }
                     $status = 'committed'
                     if ($Push) {
-                        git -C $root push 2>&1 | Out-Null
-                        if ($LASTEXITCODE -ne 0) { throw 'git push failed' }
+                        $pushRes = Invoke-Git -RepoRoot $root -GitArgs @('push')
+                        if ($pushRes.ExitCode -ne 0) { throw "git push failed: $($pushRes.Output)" }
                         $status = 'committed + pushed'
                     }
                 }
