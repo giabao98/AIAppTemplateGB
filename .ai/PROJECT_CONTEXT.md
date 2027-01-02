@@ -10,10 +10,13 @@
 
 ```
 Tên project   : [Điền tên project]
+Version       : 0.0.1
 Mô tả ngắn   : [1-2 câu mô tả project làm gì]
 Target users  : [Ai sẽ dùng app này?]
 Tech stage    : [MVP / Beta / Production]
 ```
+
+> 📌 **Version Rule:** Mọi project mới khởi tạo từ template này **luôn bắt đầu ở `0.0.1`**, tuân thủ **Semantic Versioning (SemVer)**, và **BẮT BUỘC viết lại `README.md`** mỗi khi nâng **MAJOR** hoặc **MINOR** (đồng bộ cùng manifest của tech stack).
 
 ---
 
@@ -32,7 +35,22 @@ Styling / UI Component  : [Ví dụ: TailwindCSS, MaterialUI, Cupertino, v.v.]
 
 ---
 
-## 3. Database Schema (Tóm Tắt)
+## 3. Commands Chuẩn (Dev / Verify / Build)
+
+> 📌 Ghi rõ các lệnh chạy và kiểm tra của project để AI verify code chính xác ngay lập tức.
+
+```
+Install   : [Ví dụ: npm install / pip install -r requirements.txt / go mod download]
+Dev       : [Ví dụ: npm run dev / uvicorn app.main:app --reload / go run .]
+Test      : [Ví dụ: npm test / pytest / go test ./...]
+Lint      : [Ví dụ: npm run lint / ruff check . / golangci-lint run]
+Typecheck : [Ví dụ: npx tsc --noEmit / mypy . / cargo check]
+Build     : [Ví dụ: npm run build / docker build . / go build ./...]
+```
+
+---
+
+## 4. Database Schema (Tóm Tắt)
 
 > Liệt kê các model/collections chính. AI cần biết tên bảng/collection và relations để generate code đúng.
 
@@ -49,7 +67,7 @@ Task          - id, title, status(TODO/IN_PROGRESS/DONE), projectId
 
 ---
 
-## 4. API Routes / Architecture Components Hiện Có
+## 5. API Routes / Architecture Components Hiện Có
 
 > Liệt kê các API endpoints hoặc UI routes/screens đã implement.
 
@@ -71,7 +89,7 @@ POST   /api/tasks            → Tạo task mới
 
 ---
 
-## 5. Services / Modules Đã Có
+## 6. Services / Modules Đã Có
 
 > Liệt kê services/modules đã tạo. AI sẽ tái sử dụng thay vì tạo duplicate.
 
@@ -81,7 +99,7 @@ POST   /api/tasks            → Tạo task mới
 
 ---
 
-## 6. Business Rules Quan Trọng
+## 7. Business Rules Quan Trọng
 
 > Các rule domain-specific mà AI cần biết để không generate code sai logic.
 
@@ -97,7 +115,7 @@ POST   /api/tasks            → Tạo task mới
 
 ---
 
-## 7. Ghi Chú Kỹ Thuật Đặc Biệt (Quirks)
+## 8. Ghi Chú Kỹ Thuật Đặc Biệt (Quirks)
 
 > Những quirks, workarounds, hoặc quyết định kỹ thuật đặc biệt mà AI cần biết để không "fix" lại những gì đã được cố tình làm vậy.
 

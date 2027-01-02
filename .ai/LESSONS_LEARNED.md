@@ -17,10 +17,11 @@
 
 > *Chỉ ghi lại các bẫy mà AI **không thể biết** từ code. Nếu đã fix bằng config → xóa.*
 
-- **[Yarn Berry v4]**: Trong Dockerfile hoặc CI, luôn dùng `yarn install --immutable`, KHÔNG dùng `--frozen-lockfile` (syntax cũ của Yarn 1).
-- **[NextAuth v5 Middleware]**: Phải chain Auth middleware ở ngoài và next-intl ở trong. Đã setup sẵn trong `src/middleware.ts`.
-- **[Redux Persist + RSC]**: Bắt buộc wrap trong `PersistGate` ở `src/store/provider.tsx` để tránh hydration mismatch lỗi SSR.
-- **[BrianButton Async Test]**: Khi test async rejection trong Jest, cần flush microtask qua `act()` + `Promise.resolve()` để tránh unhandled promise noise từ jsdom.
+*(Chưa có entries — thêm bẫy kỹ thuật đặc thù của stack khi phát hiện trong quá trình phát triển)*
+
+<!-- Ví dụ format khi thêm pitfall mới:
+- **[Tool / Library / Module]**: Mô tả ngắn gọn nguyên nhân bẫy và cách xử lý đúng.
+-->
 
 ---
 

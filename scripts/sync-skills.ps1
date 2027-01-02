@@ -1,22 +1,28 @@
 <#
 .SYNOPSIS
-  Sync .agents/skills from this template to downstream projects.
+  Sync .agents/skills (and optionally AI rules/workflows) from this template to downstream projects.
 
 .DESCRIPTION
-  Copies every skill in <template>/.agents/skills into each target project
+  By default, copies every skill in <template>/.agents/skills into each target project
   (overwrites same-named files, never deletes project-specific skills).
-  Optionally commits (only .agents/skills) and pushes.
+  Optional switches allow syncing root AI rule files (-IncludeRules) and reusable
+  workflow docs (-IncludeWorkflow) without ever touching .ai/PROJECT_CONTEXT.md or
+  .ai/LESSONS_LEARNED.md in target projects.
+  Optionally stages and commits ONLY the synced paths and pushes.
 
 .EXAMPLE
-  .\scripts\sync-skills.ps1 -DryRun                 # preview only
-  .\scripts\sync-skills.ps1                         # copy only
-  .\scripts\sync-skills.ps1 -Commit -Push           # copy + commit + push
-  .\scripts\sync-skills.ps1 -Projects MyApp -Commit # custom target(s)
+  .\scripts\sync-skills.ps1 -DryRun                                   # preview skills sync
+  .\scripts\sync-skills.ps1                                           # copy skills only
+  .\scripts\sync-skills.ps1 -IncludeRules -IncludeWorkflow -DryRun    # preview full AI sync
+  .\scripts\sync-skills.ps1 -Projects MyApp -IncludeRules -Commit     # sync skills + rules and commit
+  .\scripts\sync-skills.ps1 -Commit -Push                             # copy skills + commit + push
 #>
 [CmdletBinding()]
 param(
     # Project folder names (siblings of the template) or absolute paths.
     [string[]]$Projects = @('WebCrawler', 'BrianWebTemplate', 'BrianTripPlanning', 'TaskPlanning', 'TangVk2010', 'BrianEnglishLearning', 'KaraokeTGB', 'roab-tv', 'backup-antigravity'),
+    [switch]$IncludeRules,
+    [switch]$IncludeWorkflow,
     [switch]$Commit,
     [switch]$Push,
     [switch]$DryRun,
@@ -25,44 +31,135 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $templateRoot = Split-Path -Parent $PSScriptRoot
-$source = Join-Path $templateRoot '.agents\skills'
+$skillsSource = Join-Path $templateRoot '.agents\skills'
 $workspace = Split-Path -Parent $templateRoot
 
-if (-not (Test-Path $source)) { throw "Source not found: $source" }
+if (-not (Test-Path -LiteralPath $skillsSource)) { throw "Source not found: $skillsSource" }
 if ($Push -and -not $Commit) { $Commit = $true }
+if (-not $PSBoundParameters.ContainsKey('Message') -and ($IncludeRules -or $IncludeWorkflow)) {
+    $Message = 'chore(ai): sync AI template files from AIAppTemplateGB'
+}
+
+$ruleRelPaths = @(
+    'AGENTS.md',
+    'CLAUDE.md',
+    'CODEX.md',
+    '.cursorrules',
+    '.github/copilot-instructions.md'
+)
+
+# Never include .ai/PROJECT_CONTEXT.md or .ai/LESSONS_LEARNED.md here.
+$workflowRelPaths = @(
+    '.ai/AI_WORKFLOW.md',
+    '.ai/TASTESKILL.md',
+    '.ai/TEMPLATE_SPEC.md'
+)
+
+$plannedFiles = New-Object System.Collections.Generic.List[string]
+$missingSourceFiles = New-Object System.Collections.Generic.List[string]
+
+if ($IncludeRules) {
+    foreach ($rel in $ruleRelPaths) {
+        $srcFile = Join-Path $templateRoot ($rel -replace '/', '\')
+        if (Test-Path -LiteralPath $srcFile -PathType Leaf) {
+            $plannedFiles.Add($rel)
+        }
+        else {
+            $missingSourceFiles.Add($rel)
+        }
+    }
+}
+
+if ($IncludeWorkflow) {
+    foreach ($rel in $workflowRelPaths) {
+        $srcFile = Join-Path $templateRoot ($rel -replace '/', '\')
+        if (Test-Path -LiteralPath $srcFile -PathType Leaf) {
+            $plannedFiles.Add($rel)
+        }
+        else {
+            $missingSourceFiles.Add($rel)
+        }
+    }
+}
+
+if ($missingSourceFiles.Count -gt 0) {
+    Write-Warning ("Skipping missing template files: {0}" -f ($missingSourceFiles -join ', '))
+}
+
+$scopeList = New-Object System.Collections.Generic.List[string]
+$scopeList.Add('.agents/skills')
+if ($IncludeRules) { $scopeList.Add('rules') }
+if ($IncludeWorkflow) { $scopeList.Add('workflow') }
+$scopeSummary = $scopeList -join '+'
+
+$previewPaths = New-Object System.Collections.Generic.List[string]
+$previewPaths.Add('.agents/skills/')
+foreach ($rel in $plannedFiles) { $previewPaths.Add($rel) }
 
 $results = foreach ($p in $Projects) {
     $root = if ([IO.Path]::IsPathRooted($p)) { $p } else { Join-Path $workspace $p }
     $name = Split-Path -Leaf $root
     $status = 'ok'
 
-    if (-not (Test-Path $root)) {
-        [pscustomobject]@{ Project = $name; Status = 'SKIP: folder not found' }
+    if (-not (Test-Path -LiteralPath $root)) {
+        [pscustomobject]@{ Project = $name; Scope = $scopeSummary; Status = 'SKIP: folder not found' }
         continue
     }
+
     if ($DryRun) {
-        [pscustomobject]@{ Project = $name; Status = "DRY-RUN: would sync to $root\.agents\skills" }
+        $actionNote = if ($Commit) {
+            if ($Push) { 'sync + commit + push' } else { 'sync + commit' }
+        }
+        else {
+            'sync'
+        }
+        [pscustomobject]@{
+            Project = $name
+            Scope   = $scopeSummary
+            Status  = "DRY-RUN ($actionNote): $($previewPaths -join ', ') -> $root"
+        }
         continue
     }
 
     try {
-        $dest = Join-Path $root '.agents\skills'
-        New-Item -ItemType Directory -Path $dest -Force | Out-Null
-        Copy-Item -Path (Join-Path $source '*') -Destination $dest -Recurse -Force
+        $syncedGitPaths = New-Object System.Collections.Generic.List[string]
+
+        # 1. Always sync .agents/skills/
+        $skillsDest = Join-Path $root '.agents\skills'
+        New-Item -ItemType Directory -Path $skillsDest -Force | Out-Null
+        Copy-Item -Path (Join-Path $skillsSource '*') -Destination $skillsDest -Recurse -Force
+        $syncedGitPaths.Add('.agents/skills')
+
+        # 2. Opt-in: rules and/or workflow files (never PROJECT_CONTEXT.md or LESSONS_LEARNED.md)
+        foreach ($rel in $plannedFiles) {
+            $relWin = $rel -replace '/', '\'
+            $srcFile = Join-Path $templateRoot $relWin
+            $destFile = Join-Path $root $relWin
+            $destParent = Split-Path -Parent $destFile
+            if (-not (Test-Path -LiteralPath $destParent)) {
+                New-Item -ItemType Directory -Path $destParent -Force | Out-Null
+            }
+            Copy-Item -LiteralPath $srcFile -Destination $destFile -Force
+            $syncedGitPaths.Add($rel)
+        }
+
+        $gitPathArgs = $syncedGitPaths.ToArray()
 
         if ($Commit) {
-            if (-not (Test-Path (Join-Path $root '.git'))) {
+            if (-not (Test-Path -LiteralPath (Join-Path $root '.git'))) {
                 $status = 'copied (not a git repo, commit skipped)'
             }
             else {
-                git -C $root add -- .agents/skills 2>$null
-                git -C $root diff --cached --quiet -- .agents/skills
+                git -C $root add -- $gitPathArgs 2>$null
+                if ($LASTEXITCODE -ne 0) { throw 'git add failed' }
+
+                git -C $root diff --cached --quiet -- $gitPathArgs
                 if ($LASTEXITCODE -eq 0) {
                     $status = 'up-to-date (no changes)'
                 }
                 else {
                     # Path-limited commit: never sweeps up unrelated staged files.
-                    git -C $root commit -m $Message -- .agents/skills | Out-Null
+                    git -C $root commit -m $Message -- $gitPathArgs | Out-Null
                     if ($LASTEXITCODE -ne 0) { throw 'git commit failed' }
                     $status = 'committed'
                     if ($Push) {
@@ -80,7 +177,7 @@ $results = foreach ($p in $Projects) {
     catch {
         $status = "ERROR: $($_.Exception.Message)"
     }
-    [pscustomobject]@{ Project = $name; Status = $status }
+    [pscustomobject]@{ Project = $name; Scope = $scopeSummary; Status = $status }
 }
 
-$results | Format-Table -AutoSize
+$results | Format-Table -AutoSize -Wrap

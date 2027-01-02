@@ -16,7 +16,7 @@
 ### Acceptance Criteria (User sẽ thấy/làm được gì?)
 - [ ] [Tiêu chí 1]
 - [ ] [Tiêu chí 2]
-- [ ] [UI mong muốn: ví dụ "Form với 2 input email + password, 1 BrianButton Submit"]
+- [ ] [UI/Output mong muốn: ví dụ "Form với 2 input email + password, 1 Submit button có double-submit guard"]
 
 ### API
 - Endpoint cần gọi: [GET/POST/... /api/...]
@@ -52,7 +52,7 @@ Cần update ngay trên UI (optimistic), rồi gọi API ở background.
 - [ ] Button không thể click khi đang loading
 
 ### API
-- Endpoint: PATCH /api/tasks/[id]
+- Endpoint: PATCH /api/tasks/{id}
 - Request body: { "status": "TODO" | "IN_PROGRESS" | "DONE" }
 - Response: { data: Task, message: string, success: boolean }
 
@@ -62,8 +62,8 @@ Cần update ngay trên UI (optimistic), rồi gọi API ở background.
 - [ ] Task đã DONE, user đổi về TODO rồi đổi lại
 
 ### Notes
-- Dùng BrianButton để tránh double-click issue
-- Optimistic update: dùng useMutation onMutate + onError (rollback)
+- Dùng Submit button có loading state / double-submit guard để tránh gửi request trùng
+- Optimistic update: cập nhật UI/state trước khi gọi API và rollback về status cũ nếu API lỗi
 - Không cần route protection riêng (task page đã protected rồi)
 ```
 
@@ -76,16 +76,16 @@ Cần update ngay trên UI (optimistic), rồi gọi API ở background.
 
 ### Mô tả
 Thêm nút "Đăng nhập với Google" vào trang login.
-Template đã có NextAuth v5 config sẵn, chỉ cần thêm Google provider.
+Kết nối Google OAuth provider vào auth service hiện có của dự án.
 
 ### Acceptance Criteria
 - [ ] Trang /login hiển thị nút "Continue with Google" (có Google icon)
 - [ ] Click → redirect sang Google consent screen
 - [ ] Login thành công → redirect về /dashboard
-- [ ] User mới → tự động tạo record trong DB (NextAuth Prisma adapter đã xử lý)
+- [ ] User mới → tự động tạo tài khoản/record trong DB qua auth service
 
 ### API
-- Endpoint: /api/auth/... (NextAuth tự handle, không cần tạo thêm)
+- Endpoint: /api/auth/google & /api/auth/callback/google (hoặc route tương ứng của auth service)
 - Cần thêm env vars: GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET
 
 ### Edge Cases
@@ -93,7 +93,7 @@ Template đã có NextAuth v5 config sẵn, chỉ cần thêm Google provider.
 - [ ] Email đã tồn tại với provider khác → thông báo "Email này đã được đăng ký"
 
 ### Notes
-- Uncomment Google provider trong src/auth.ts
+- Đăng ký Google OAuth provider trong cấu hình auth service của dự án
 - Thêm GOOGLE_CLIENT_ID và GOOGLE_CLIENT_SECRET vào .env và .env.example
 - Redirect URL cần whitelist trong Google Cloud Console: {domain}/api/auth/callback/google
 ```

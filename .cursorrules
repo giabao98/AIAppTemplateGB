@@ -1,14 +1,17 @@
-This project uses a generic AI-First Architecture.
+Single Source of Truth: strictly follow `AGENTS.md`, `.ai/`, and `.agents/skills/`. Do not duplicate or override those rules.
 
-To maintain consistency across different AI tools (Cursor, Copilot, Gemini, Claude, etc.), ALL AI coding assistants must strictly follow the rules and workflows defined in the `.ai/` directory and `AGENTS.md`.
+## Required Context (Read Before Coding)
+1. `AGENTS.md` — Project rules, coding standards, SemVer, and BA mindset.
+2. `.ai/PROJECT_CONTEXT.md` — Domain, tech stack, standard commands, and architecture.
+3. `.ai/LESSONS_LEARNED.md` — Project memory, pitfalls, and user corrections.
+4. `.ai/AI_WORKFLOW.md` — Step-by-step workflow and skill routing map.
+5. `.agents/skills/` — Load matching `SKILL.md` workflows when applicable (`AGENTS.md` takes precedence on conflict).
+6. `.ai/TASTESKILL.md` — **Conditional Loading**: read Sections 0–3 by default; load Sections 4–14 & Appendices ONLY for Frontend UI/UX, landing pages, visual components, or redesigns.
 
-Before writing any code or answering questions, you MUST read and understand:
-1. `.ai/PROJECT_CONTEXT.md`   (Project domain, tech stack, architecture, business rules)
-2. `.ai/LESSONS_LEARNED.md`   (Project memory, gotchas, pitfalls, user corrections)
-3. `.ai/AI_WORKFLOW.md`       (Step-by-step workflow: Plan -> Code -> Verify -> Memory -> Commit)
-4. `.ai/TASTESKILL.md`        (Design guidelines & Architecture rules)
-
-Do NOT deviate from these guidelines.
-Do NOT mix architectural patterns (Follow the tech stack defined in PROJECT_CONTEXT.md).
-Do NOT commit without updating .ai/PROJECT_CONTEXT.md and .ai/LESSONS_LEARNED.md when adding features or finding gotchas.
-Do NOT commit without following Conventional Commits format.
+## Non-Negotiable Guardrails
+- Follow the tech stack and conventions in `.ai/PROJECT_CONTEXT.md`; never mix incompatible patterns.
+- Initialize every new project at version `0.0.1` (synced in `.ai/PROJECT_CONTEXT.md` and the stack's version manifest).
+- Follow Semantic Versioning (`MAJOR.MINOR.PATCH` and pre-release suffixes) and keep `.ai/PROJECT_CONTEXT.md` and the version manifest in sync.
+- Rewrite `README.md` to match the project's actual current state on every `MAJOR` or `MINOR` version bump.
+- Update `.ai/PROJECT_CONTEXT.md` (and `.ai/LESSONS_LEARNED.md` when needed) before completing any feature or bugfix.
+- Use Conventional Commits and update `CHANGELOG.md` for user-facing changes and version bumps.

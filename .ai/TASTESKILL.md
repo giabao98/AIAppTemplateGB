@@ -2,6 +2,8 @@
 
 > 📌 **Agnostic Template Note:** Các nguyên tắc dưới đây (đặc biệt về UI/UX) tập trung vào mảng Frontend/Client. Tùy thuộc vào Tech Stack định nghĩa trong `PROJECT_CONTEXT.md` (Web, Mobile, Backend, CLI), AI phải linh hoạt điều chỉnh cho phù hợp với nền tảng đích.
 
+> ⚡ **Conditional Loading Rule (Context Hygiene):** Read **only Sections 0–3** (~80 lines) for general architecture, backend, or CLI tasks. Load **Sections 4–14 & Appendices** ONLY when working on Frontend UI/UX, landing pages, visual components, or redesigns.
+
 ---
 
 ## 0. BRIEF INFERENCE (Read the Room Before Anything Else)
